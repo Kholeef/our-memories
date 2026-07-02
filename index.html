@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لأجمل بنت شافتها عيني</title>
+    <style>
+        :root {
+            /* تدرج الألوان (البنفسجي، الزهري، الأحمر) */
+            --bg-gradient: linear-gradient(135deg, #4a0e4e, #d81b60, #ff4081, #ff1744);
+        }
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: white;
+            text-align: center;
+            overflow: hidden; /* لمنع ظهور شريط التمرير بسبب القلوب */
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* ------------------ القلوب المتطايرة ------------------ */
+        #hearts-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 20px;
+            animation: floatUp linear infinite;
+            opacity: 0;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) scale(1.2) rotate(360deg); opacity: 0; }
+        }
+
+        /* ------------------ نظام الصفحات ------------------ */
+        .page {
+            display: none;
+            height: 100vh;
+            width: 100vw;
+            box-sizing: border-box;
+            padding: 20px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            transition: all 0.5s ease;
+            overflow-y: auto; /* يسمح بالتمرير لو الشاشة صغيرة */
+        }
+        .page.active {
+            display: flex;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ------------------ الصناديق الزجاجية (Glassmorphism) ------------------ */
+        .glass-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 25px 35px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            max-width: 650px;
+            width: 90%;
+            margin: 15px auto;
+        }
+
+        /* ------------------ تصميم الصور (السر هنا عشان متتقصش) ------------------ */
+        .img-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .love-img, .gallery-img {
+            max-width: 100%;       /* الصورة متعديش حجم الشاشة */
+            max-height: 40vh;      /* الصورة متطولش أوي فتبوظ الشاشة */
+            width: auto;           /* العرض يتظبط تلقائي مع الطول */
+            height: auto;          /* الطول يتظبط تلقائي مع العرض */
+            border-radius: 12px;   /* حواف ناعمة */
+            border: 3px solid #fff;/* إطار أبيض يحيط بالصورة */
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            margin: 15px auto;
+            display: block;
+        }
+
+        /* ------------------ الزراير ------------------ */
+        .nav-btn {
+            background: #fff;
+            color: #d81b60;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+        }
+        .nav-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(255,255,255,0.4);
+            background: #ffe6e6;
+        }
+        .btn-container {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* ------------------ النصوص والأقسام ------------------ */
+        h1 { font-size: 3.5em; margin: 10px 0; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        h2 { font-size: 2em; margin-bottom: 15px; color: #fff; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); }
+        p.subtitle { font-size: 1.3em; font-style: italic; color: #ffe6e6; margin-bottom: 20px; }
+        p { font-size: 1.2em; line-height: 1.6; }
+        
+        /* العداد */
+        .timer-box { display: inline-block; margin: 0 10px; }
+        .timer-box span { display: block; font-size: 2.2em; font-weight: bold; }
+        
+        /* شريط الذكريات */
+        .timeline-item { border-right: 3px solid #fff; padding-right: 15px; margin-bottom: 25px; text-align: right; }
+        .timeline-date { font-weight: bold; color: #ffcccc; font-size: 1.2em; margin-bottom: 5px; }
+
+        /* أسباب الحب */
+        .reason-item { background: rgba(0, 0, 0, 0.15); padding: 15px; border-radius: 10px; margin-bottom: 15px; text-align: right; border-right: 5px solid #ffb6b9; font-size: 1.1em; }
+    </style>
+</head>
+<body>
+
+    <!-- حاوية القلوب المتطايرة في الخلفية -->
+    <div id="hearts-container"></div>
+
+    <!-- الصفحة 1: البداية والترحيب -->
+    <div class="page active" id="page1">
+        <div class="img-container">
+            <img src="photo1.jpg" alt="إيمان" class="love-img">
+        </div>
+        <h1>إيمـــان</h1>
+        <p class="subtitle">The most beautiful girl my eyes have ever seen</p>
+        
+        <audio controls autoplay loop style="border-radius: 30px; outline: none; margin-bottom: 20px; max-width: 90%;">
+            <source src="jadal.mp3" type="audio/mpeg">
+            متصفحك لا يدعم تشغيل الصوت.
+        </audio>
+
+        <div class="btn-container">
+            <button class="nav-btn" onclick="nextPage()">ادخلي هنا ❤️</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 2: عداد الوقت -->
+    <div class="page" id="page2">
+        <div class="img-container">
+            <img src="photo2.jpg" alt="حكايتنا" class="love-img">
+        </div>
+        <div class="glass-box">
+            <h2>كل ثانية معاكي حياة</h2>
+            <div id="timer">
+                <div class="timer-box"><span id="days">0</span><small>أيام</small></div>
+                <div class="timer-box"><span id="hours">0</span><small>ساعات</small></div>
+                <div class="timer-box"><span id="minutes">0</span><small>دقائق</small></div>
+                <div class="timer-box"><span id="seconds">0</span><small>ثواني</small></div>
+            </div>
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع</button>
+            <button class="nav-btn" onclick="nextPage()">التالي 💕</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 3: شريط الذكريات -->
+    <div class="page" id="page3">
+        <div class="glass-box">
+            <h2>محطات في حكايتنا</h2>
+            <div class="timeline-item">
+                <div class="timeline-date">شهر 8 - البداية</div>
+                <p>ده من أجمل الشهور اللي عدت عليا في حياتي، عشان فيه قدرت أكلمك وأعرفك.</p>
+            </div>
+            <div class="timeline-item">
+                <div class="timeline-date">1 / 10 - أول لقا</div>
+                <p>ده كان من أحلى أيام حياتي.. عشان دي كانت أول مرة عيني تشوفك فيها.</p>
+            </div>
+        </div>
+        <div class="img-container">
+            <img src="photo3.jpg" alt="ذكرياتنا" class="love-img">
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع</button>
+            <button class="nav-btn" onclick="nextPage()">التالي 💖</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 4: أسباب الحب -->
+    <div class="page" id="page4">
+        <div class="img-container">
+            <img src="photo4.jpg" alt="بحبك" class="love-img">
+        </div>
+        <div class="glass-box">
+            <h2>ليه بحبك؟</h2>
+            <div class="reason-item">لأنك أجمل، وألطف، وأحن، وأحسن، وأشطر واحدة في الدنيا.</div>
+            <div class="reason-item">لأنك صبورة وبتستحملي مني كتير.. عارف إني باجي عليكي أحياناً، بس أنا بجد بحبك من كل قلبي.</div>
+            <div class="reason-item">لأنك الوحيدة اللي مش هقدر أعيش من غيرها، ومش متخيل شكل حياتي وانتي مش فيها.</div>
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع</button>
+            <button class="nav-btn" onclick="nextPage()">ألبوم صورنا 📸</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 5: معرض الصور - الصورة الخامسة -->
+    <div class="page" id="page5">
+        <div class="glass-box">
+            <h2>ضحكتك بتنور دنيتي</h2>
+            <div class="img-container">
+                <img src="photo5.jpg" alt="أجمل ضحكة" class="gallery-img">
+            </div>
+            <p>كل مرة بشوف فيها صورتك دي بفتكر قد إيه أنا محظوظ بوجودك في حياتي.</p>
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع</button>
+            <button class="nav-btn" onclick="nextPage()">الصورة اللي بعدها 🥰</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 6: معرض الصور - الصورة السادسة -->
+    <div class="page" id="page6">
+        <div class="glass-box">
+            <h2>معاكي في كل خطوة</h2>
+            <div class="img-container">
+                <img src="photo6.jpg" alt="حبيبتي" class="gallery-img">
+            </div>
+            <p>الأيام بتعدي وانتي بتزيد غلاوتك في قلبي يوم عن يوم يا أحلى إيمان.</p>
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع</button>
+            <button class="nav-btn" onclick="nextPage()">آخر مفاجأة 🎁</button>
+        </div>
+    </div>
+
+    <!-- الصفحة 7: معرض الصور - الصورة السابعة والختام -->
+    <div class="page" id="page7">
+        <div class="glass-box">
+            <h2>وعد عليا لأخر العمر</h2>
+            <div class="img-container">
+                <img src="photo7.jpg" alt="للأبد" class="gallery-img">
+            </div>
+            <p>الموقع ده حاجة بسيطة تفكرك دايماً بمكانتك عندي.. ربنا يخليكي ليا وميحرمنيش من وجودك ولا من تفاصيلك الجميلة يا كل حياتي. بحبك ❤️</p>
+        </div>
+        <div class="btn-container">
+            <button class="nav-btn" onclick="prevPage()">رجوع للموقع</button>
+        </div>
+    </div>
+
+    <script>
+        // ------------------ نظام التنقل بين الصفحات ------------------
+        let currentPage = 1;
+        const totalPages = 7;
+
+        function nextPage() {
+            if (currentPage < totalPages) {
+                document.getElementById(`page${currentPage}`).classList.remove('active');
+                currentPage++;
+                document.getElementById(`page${currentPage}`).classList.add('active');
+            }
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                document.getElementById(`page${currentPage}`).classList.remove('active');
+                currentPage--;
+                document.getElementById(`page${currentPage}`).classList.add('active');
+            }
+        }
+
+        // ------------------ تأثير القلوب المتطايرة ------------------
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            
+            const heartTypes = ['❤️', '💖', '💝', '💕', '💗', '🌸'];
+            heart.innerHTML = heartTypes[Math.floor(Math.random() * heartTypes.length)];
+            
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+            heart.style.fontSize = Math.random() * 15 + 15 + 'px';
+            
+            container.appendChild(heart);
+            
+            setTimeout(() => { heart.remove(); }, 6000);
+        }
+        setInterval(createHeart, 300);
+
+        // ------------------ عداد الوقت ------------------
+        const startDate = new Date('2025-09-25T00:00:00').getTime();
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            // حساب الفرق بين التاريخ المحدد والوقت الحالي
+            // إذا كان التاريخ في الماضي بيعد تصاعدي، وإذا كان في المستقبل بيعد تنازلي
+            const distance = Math.abs(now - startDate); 
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            document.getElementById('days').innerText = days;
+            document.getElementById('hours').innerText = hours;
+            document.getElementById('minutes').innerText = minutes;
+            document.getElementById('seconds').innerText = seconds;
+        }, 1000);
+    </script>
+</body>
+</html>
